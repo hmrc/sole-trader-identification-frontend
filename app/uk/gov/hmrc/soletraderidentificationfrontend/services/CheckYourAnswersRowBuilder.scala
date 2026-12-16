@@ -142,7 +142,8 @@ class CheckYourAnswersRowBuilder @Inject() () {
               }
             case YesNo.No => Seq(createOverseasTaxIdNotProvidedRow(journeyId))
           }
-        case None => throw new InternalServerException("Error: Overseas Tax Identifier confirmation not found")
+        // In-flight journeys from before the confirmation was stored: nothing saved means the user answered "No"
+        case None => Seq(createOverseasTaxIdNotProvidedRow(journeyId))
       }
     } else Seq()
 

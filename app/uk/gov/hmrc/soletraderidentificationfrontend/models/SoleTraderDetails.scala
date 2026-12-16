@@ -225,14 +225,15 @@ object SoleTraderDetails {
                                                     optOverseasTaxId: Option[String],
                                                     optOverseasTaxIdCountry: Option[String]
                                                    ): (Option[ConfirmOverseasTaxIdentifier], Option[String]) =
+    // Where the confirmation is present it is the source of truth; any legacy overseasTaxIdentifiers value is stale and ignored.
     (optConfirmOverseasTaxId, optOverseasTaxId, optOverseasTaxIdCountry) match {
-      case (Some(confirmOverseasTaxIdentifier), None, Some(country)) =>
+      case (Some(confirmOverseasTaxIdentifier), _, Some(country)) =>
         confirmOverseasTaxIdentifier.hasOverseasTaxIdentifier match {
           case YesNo.Yes => (Some(confirmOverseasTaxIdentifier), Some(country))
           case YesNo.No =>
             throw new InternalServerException("Error: Tax identifier country set, but user has declared they don't have an overseas tax identifier")
         }
-      case (Some(confirmOverseasTaxIdentifier), None, None) =>
+      case (Some(confirmOverseasTaxIdentifier), _, None) =>
         confirmOverseasTaxIdentifier.hasOverseasTaxIdentifier match {
           case YesNo.No => (Some(confirmOverseasTaxIdentifier), None)
           case YesNo.Yes =>

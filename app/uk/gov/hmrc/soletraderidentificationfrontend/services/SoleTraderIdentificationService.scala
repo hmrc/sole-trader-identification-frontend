@@ -181,6 +181,9 @@ class SoleTraderIdentificationService @Inject() (connector: SoleTraderIdentifica
   def removeOverseasTaxIdentifier(journeyId: String)(implicit hc: HeaderCarrier): Future[SuccessfullyRemoved.type] =
     connector.removeSoleTraderDetails(journeyId, OverseasTaxIdentifierKey)
 
+  def removeConfirmOverseasTaxIdentifier(journeyId: String)(implicit hc: HeaderCarrier): Future[SuccessfullyRemoved.type] =
+    connector.removeSoleTraderDetails(journeyId, ConfirmOverseasTaxIdentifierKey)
+
   def removeInsights(journeyId: String)(implicit hc: HeaderCarrier): Future[SuccessfullyRemoved.type] =
     connector.removeSoleTraderDetails(journeyId, InsightsKey)
 

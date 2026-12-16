@@ -32,7 +32,7 @@ class YesNoSpec extends AnyWordSpec with Matchers {
 
       yesAsJsValue.validate[YesNo.Value] match {
         case JsSuccess(value, _) => value mustBe YesNo.Yes
-        case e: JsError => fail(s"Parse of 'Yes' failed with error: $e")
+        case e: JsError          => fail(s"Parse of 'Yes' failed with error: $e")
       }
 
     }
@@ -43,7 +43,7 @@ class YesNoSpec extends AnyWordSpec with Matchers {
 
       noAsJsValue.validate[YesNo.Value] match {
         case JsSuccess(value, _) => value mustBe YesNo.No
-        case e: JsError => fail(s"Parse of 'No' failed with error: $e")
+        case e: JsError          => fail(s"Parse of 'No' failed with error: $e")
       }
 
     }
@@ -54,7 +54,7 @@ class YesNoSpec extends AnyWordSpec with Matchers {
 
       invalidAsJsValue.validate[YesNo.Value] match {
         case JsSuccess(value, _) => fail(s"Parse of 'Invalid' should have failed but returned: $value")
-        case e: JsError => e.errors.head._2.head.message mustBe "Unknown enum value : Invalid"
+        case e: JsError          => e.errors.head._2.head.message mustBe "Unknown enum value : Invalid"
       }
 
     }

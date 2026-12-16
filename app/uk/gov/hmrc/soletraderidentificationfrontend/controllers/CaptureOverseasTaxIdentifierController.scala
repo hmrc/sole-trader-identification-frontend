@@ -90,30 +90,19 @@ class CaptureOverseasTaxIdentifierController @Inject() (mcc: MessagesControllerC
                 case YesNo.Yes =>
                   for {
                     _ <- soleTraderIdentificationService.storeConfirmOverseasTaxIdentifier(journeyId, confirmOverseasTaxIdentifier)
+                    _ <- soleTraderIdentificationService.removeOverseasTaxIdentifier(journeyId)
                   } yield {
                     Redirect(routes.CaptureOverseasTaxIdentifierCountryController.show(journeyId))
                   }
                 case YesNo.No =>
                   for {
                     _ <- soleTraderIdentificationService.storeConfirmOverseasTaxIdentifier(journeyId, confirmOverseasTaxIdentifier)
+                    _ <- soleTraderIdentificationService.removeOverseasTaxIdentifier(journeyId)
+                    _ <- soleTraderIdentificationService.removeOverseasTaxIdentifierCountry(journeyId)
                   } yield {
                     Redirect(routes.CheckYourAnswersController.show(journeyId))
                   }
               }
-
-            /*case Some(overseasTaxIdentifier) =>
-                for {
-                  _ <- soleTraderIdentificationService.storeOverseasTaxIdentifier(journeyId, overseasTaxIdentifier)
-                } yield {
-                  Redirect(routes.CaptureOverseasTaxIdentifierCountryController.show(journeyId))
-                }
-              case None =>
-                for {
-                  _ <- soleTraderIdentificationService.removeOverseasTaxIdentifier(journeyId)
-                  _ <- soleTraderIdentificationService.removeOverseasTaxIdentifierCountry(journeyId)
-                } yield {
-                  Redirect(routes.CheckYourAnswersController.show(journeyId))
-                }*/
           )
       case None =>
         throw new InternalServerException("Internal ID could not be retrieved from Auth")

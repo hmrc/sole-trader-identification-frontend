@@ -38,19 +38,19 @@ class SoleTraderDetailsSpec extends AnyWordSpec with Matchers {
       json.validate[SoleTraderDetails] match {
         case JsSuccess(value, _) =>
           value mustBe SoleTraderDetails(
-            fullName = FullName(firstName = testFirstName, lastName = testLastName),
-            dateOfBirth = testDateOfBirth,
-            optNino = None,
-            address = None,
-            optSaPostcode = None,
-            optSautr = None,
-            identifiersMatch = SuccessfulMatch,
-            businessVerification = None,
-            registrationStatus = None,
-            optTrn = None,
+            fullName                        = FullName(firstName = testFirstName, lastName = testLastName),
+            dateOfBirth                     = testDateOfBirth,
+            optNino                         = None,
+            address                         = None,
+            optSaPostcode                   = None,
+            optSautr                        = None,
+            identifiersMatch                = SuccessfulMatch,
+            businessVerification            = None,
+            registrationStatus              = None,
+            optTrn                          = None,
             optConfirmOverseasTaxIdentifier = None,
             optOverseasTaxIdentifierCountry = None,
-            optNinoInsights = None
+            optNinoInsights                 = None
           )
         case e: JsError => fail(s"Parse of valid JSON failed with error: $e")
       }
@@ -59,29 +59,28 @@ class SoleTraderDetailsSpec extends AnyWordSpec with Matchers {
 
     "be able to de-serialise a valid complete JSON object" in new Setup {
 
-      /**
-       * Note in practice a fully defined instance of SoleTraderDetails would not be returned from the backend,
-       * as some fields are mutually exclusive. However, this test is to ensure that the JSON reads work correctly for all fields.
-       */
+      /** Note in practice a fully defined instance of SoleTraderDetails would not be returned from the backend, as some fields are mutually
+        * exclusive. However, this test is to ensure that the JSON reads work correctly for all fields.
+        */
 
       val json: JsValue = Json.parse(completeJsonImplementation)
 
       json.validate[SoleTraderDetails] match {
         case JsSuccess(value, _) =>
           value mustBe SoleTraderDetails(
-            fullName = FullName(firstName = testFirstName, lastName = testLastName),
-            dateOfBirth = testDateOfBirth,
-            optNino = Some(testNino),
-            address = Some(testAddress),
-            optSaPostcode = Some(testSaPostcode),
-            optSautr = Some(testSautr),
-            identifiersMatch = SuccessfulMatch,
-            businessVerification = Some(BusinessVerificationPass),
-            registrationStatus = Some(Registered(testSafeId)),
-            optTrn = Some(testTrn),
+            fullName                        = FullName(firstName = testFirstName, lastName = testLastName),
+            dateOfBirth                     = testDateOfBirth,
+            optNino                         = Some(testNino),
+            address                         = Some(testAddress),
+            optSaPostcode                   = Some(testSaPostcode),
+            optSautr                        = Some(testSautr),
+            identifiersMatch                = SuccessfulMatch,
+            businessVerification            = Some(BusinessVerificationPass),
+            registrationStatus              = Some(Registered(testSafeId)),
+            optTrn                          = Some(testTrn),
             optConfirmOverseasTaxIdentifier = Some(testConfirmOverseasTaxIdentifier),
             optOverseasTaxIdentifierCountry = Some(testOverseasIdentifierCountry),
-            optNinoInsights = Some(testInsightsReturnBody)
+            optNinoInsights                 = Some(testInsightsReturnBody)
           )
         case e: JsError => fail(s"Parse of valid JSON failed with error: $e")
       }
@@ -95,19 +94,19 @@ class SoleTraderDetailsSpec extends AnyWordSpec with Matchers {
       json.validate[SoleTraderDetails] match {
         case JsSuccess(value, _) =>
           value mustBe SoleTraderDetails(
-            fullName = FullName(firstName = testFirstName, lastName = testLastName),
-            dateOfBirth = testDateOfBirth,
-            optNino = None,
-            address = None,
-            optSaPostcode = None,
-            optSautr = None,
-            identifiersMatch = SuccessfulMatch,
-            businessVerification = None,
-            registrationStatus = None,
-            optTrn = None,
+            fullName                        = FullName(firstName = testFirstName, lastName = testLastName),
+            dateOfBirth                     = testDateOfBirth,
+            optNino                         = None,
+            address                         = None,
+            optSaPostcode                   = None,
+            optSautr                        = None,
+            identifiersMatch                = SuccessfulMatch,
+            businessVerification            = None,
+            registrationStatus              = None,
+            optTrn                          = None,
             optConfirmOverseasTaxIdentifier = Some(testOverseasTaxIdentifierNotConfirmed),
             optOverseasTaxIdentifierCountry = None,
-            optNinoInsights = None
+            optNinoInsights                 = None
           )
         case e: JsError => fail(s"Parse of valid JSON failed with error: $e")
       }
@@ -158,20 +157,33 @@ class SoleTraderDetailsSpec extends AnyWordSpec with Matchers {
       json.validate[SoleTraderDetails] match {
         case JsSuccess(value, _) =>
           value mustBe SoleTraderDetails(
-            fullName = FullName(firstName = testFirstName, lastName = testLastName),
-            dateOfBirth = testDateOfBirth,
-            optNino = None,
-            address = None,
-            optSaPostcode = None,
-            optSautr = None,
-            identifiersMatch = SuccessfulMatch,
-            businessVerification = None,
-            registrationStatus = None,
-            optTrn = None,
+            fullName                        = FullName(firstName = testFirstName, lastName = testLastName),
+            dateOfBirth                     = testDateOfBirth,
+            optNino                         = None,
+            address                         = None,
+            optSaPostcode                   = None,
+            optSautr                        = None,
+            identifiersMatch                = SuccessfulMatch,
+            businessVerification            = None,
+            registrationStatus              = None,
+            optTrn                          = None,
             optConfirmOverseasTaxIdentifier = Some(testConfirmOverseasTaxIdentifier),
             optOverseasTaxIdentifierCountry = Some(testOverseasIdentifierCountry),
-            optNinoInsights = None
+            optNinoInsights                 = None
           )
+        case e: JsError => fail(s"Parse of valid JSON failed with error: $e")
+      }
+
+    }
+
+    "ignore a stale legacy overseas tax identifier when the confirmation is present" in new Setup {
+
+      val json: JsValue = Json.parse(overseasTaxIdentifierNotConfirmedWithStaleLegacyIdJsonImplementation)
+
+      json.validate[SoleTraderDetails] match {
+        case JsSuccess(value, _) =>
+          value.optConfirmOverseasTaxIdentifier mustBe Some(testOverseasTaxIdentifierNotConfirmed)
+          value.optOverseasTaxIdentifierCountry mustBe None
         case e: JsError => fail(s"Parse of valid JSON failed with error: $e")
       }
 
@@ -179,6 +191,31 @@ class SoleTraderDetailsSpec extends AnyWordSpec with Matchers {
 
   }
 
+  "SoleTraderDetails.jsonWriterForCallingServices" should {
+
+    def writeForCallingServices(json: String): JsValue =
+      SoleTraderDetails.jsonWriterForCallingServices(Json.parse(json).as[SoleTraderDetails])
+
+    "return the same response for a confirmed overseas tax identifier as for the original implementation" in new Setup {
+
+      val result: JsValue = writeForCallingServices(overseasTaxIdentifierConfirmedWithCountryJsonImplementation)
+
+      result mustBe writeForCallingServices(originalOverseasTaxIdentifierJsonImplementation)
+      (result \ "overseas").as[JsValue] mustBe Json.obj("taxIdentifier" -> testOverseasIdentifier, "country" -> testOverseasIdentifierCountry)
+      (result \ "confirmOverseasTaxIdentifier").isDefined mustBe false
+      (result \ "overseasTaxIdentifiers").isDefined mustBe false
+    }
+
+    "return the same response when the user has no overseas tax identifier as when nothing was stored" in new Setup {
+
+      val result: JsValue = writeForCallingServices(overseasTaxIdentifierNotConfirmedJsonImplementation)
+
+      result mustBe writeForCallingServices(minimalJsonImplementation)
+      (result \ "overseas").isDefined mustBe false
+      (result \ "confirmOverseasTaxIdentifier").isDefined mustBe false
+    }
+
+  }
 
   trait Setup {
 
@@ -233,7 +270,6 @@ class SoleTraderDetailsSpec extends AnyWordSpec with Matchers {
          |}
          |""".stripMargin
 
-
     val overseasTaxIdentifierWithoutCountryJsonImplementation: String =
       s"""
          |{
@@ -262,6 +298,28 @@ class SoleTraderDetailsSpec extends AnyWordSpec with Matchers {
          |  "dateOfBirth": "$testDateOfBirthAsString",
          |  "identifiersMatch": "SuccessfulMatch",
          |  "country": "$testOverseasIdentifierCountry"
+         |}
+         |""".stripMargin
+
+    val overseasTaxIdentifierConfirmedWithCountryJsonImplementation: String =
+      s"""
+         |{
+         |  "fullName": { "firstName": "$testFirstName", "lastName": "$testLastName" },
+         |  "dateOfBirth": "$testDateOfBirthAsString",
+         |  "identifiersMatch": "SuccessfulMatch",
+         |  "confirmOverseasTaxIdentifier": { "hasOverseasTaxIdentifier": "Yes", "overseasTaxIdentifier": "$testOverseasIdentifier" },
+         |  "country": "$testOverseasIdentifierCountry"
+         |}
+         |""".stripMargin
+
+    val overseasTaxIdentifierNotConfirmedWithStaleLegacyIdJsonImplementation: String =
+      s"""
+         |{
+         |  "fullName": { "firstName": "$testFirstName", "lastName": "$testLastName" },
+         |  "dateOfBirth": "$testDateOfBirthAsString",
+         |  "identifiersMatch": "SuccessfulMatch",
+         |  "confirmOverseasTaxIdentifier": { "hasOverseasTaxIdentifier": "No" },
+         |  "overseasTaxIdentifiers": "$testOverseasIdentifier"
          |}
          |""".stripMargin
 

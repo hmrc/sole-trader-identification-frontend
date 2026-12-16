@@ -442,6 +442,17 @@ class CheckYourAnswersRowBuilderSpec extends AnyWordSpec with Matchers with Mock
 
         result mustBe Seq(testOverseasTaxIdentifierNotProvidedRow)
       }
+      "build a list with the tax identifier not provided row for an in-flight journey with no stored confirmation" in {
+        val result = TestService.buildOverseasDetailsSummaryListRows(
+          testJourneyId,
+          testIndividualDetailsNoNino,
+          enableSautrCheck = true,
+          None,
+          None
+        )
+
+        result mustBe Seq(testOverseasTaxIdentifierNotProvidedRow)
+      }
       "raise an exception when no nino nor tax identifier country are entered, but a tax identifier identifier is entered" in {
         intercept[InternalServerException](
           TestService.buildOverseasDetailsSummaryListRows(

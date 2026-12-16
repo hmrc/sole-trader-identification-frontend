@@ -59,7 +59,7 @@ class ConfirmOverseasTaxIdentifierSpec extends AnyWordSpec with Matchers {
 
       invalidJson.validate[ConfirmOverseasTaxIdentifier] match {
         case JsSuccess(value, _) => fail(s"Parse of invalid JSON should have failed but returned: $value")
-        case e: JsError => e.errors.head._2.head.message mustBe "Unknown enum value : Invalid"
+        case e: JsError          => e.errors.head._2.head.message mustBe "Unknown enum value : Invalid"
       }
 
     }

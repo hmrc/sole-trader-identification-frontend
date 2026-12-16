@@ -142,7 +142,7 @@ object TestConstants {
       businessVerification            = Some(BusinessVerificationPass),
       registrationStatus              = Some(Registered(testSafeId)),
       optTrn                          = None,
-      optOverseasTaxIdentifier        = None,
+      optConfirmOverseasTaxIdentifier = None,
       optOverseasTaxIdentifierCountry = None,
       optNinoInsights                 = Some(testInsightsReturnBody)
     )
@@ -159,7 +159,7 @@ object TestConstants {
       businessVerification            = Some(BusinessVerificationNotEnoughInformationToCallBV),
       registrationStatus              = Some(RegistrationNotCalled),
       optTrn                          = None,
-      optOverseasTaxIdentifier        = None,
+      optConfirmOverseasTaxIdentifier = None,
       optOverseasTaxIdentifierCountry = None,
       optNinoInsights                 = Some(testInsightsReturnBody)
     )
@@ -178,7 +178,7 @@ object TestConstants {
       businessVerification            = None,
       registrationStatus              = None,
       optTrn                          = None,
-      optOverseasTaxIdentifier        = None,
+      optConfirmOverseasTaxIdentifier = None,
       optOverseasTaxIdentifierCountry = None,
       optNinoInsights                 = Some(testInsightsReturnBody)
     )
@@ -195,7 +195,7 @@ object TestConstants {
       businessVerification            = None,
       registrationStatus              = None,
       optTrn                          = None,
-      optOverseasTaxIdentifier        = None,
+      optConfirmOverseasTaxIdentifier = None,
       optOverseasTaxIdentifierCountry = None,
       optNinoInsights                 = None
     )
