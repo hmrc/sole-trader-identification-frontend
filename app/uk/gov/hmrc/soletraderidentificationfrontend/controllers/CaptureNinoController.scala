@@ -104,6 +104,7 @@ class CaptureNinoController @Inject() (mcc: MessagesControllerComponents,
                 _             <- soleTraderIdentificationService.storeNino(journeyId, nino.replaceAll("\\s", "").toUpperCase)
                 _             <- soleTraderIdentificationService.removeAddress(journeyId)
                 _             <- soleTraderIdentificationService.removeOverseasTaxIdentifier(journeyId)
+                _             <- soleTraderIdentificationService.removeConfirmOverseasTaxIdentifier(journeyId)
                 _             <- soleTraderIdentificationService.removeOverseasTaxIdentifierCountry(journeyId)
                 _             <- soleTraderIdentificationService.removeSaPostcode(journeyId)
                 journeyConfig <- journeyService.getJourneyConfig(journeyId, authInternalId)

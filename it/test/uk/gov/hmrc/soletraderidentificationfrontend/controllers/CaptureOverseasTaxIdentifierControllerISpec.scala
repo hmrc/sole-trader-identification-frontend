@@ -16,9 +16,13 @@
 
 package uk.gov.hmrc.soletraderidentificationfrontend.controllers
 
+import org.jsoup.Jsoup
+import play.api.libs.json.Json
 import play.api.libs.ws.WSResponse
 import play.api.test.Helpers.{BAD_REQUEST, NOT_FOUND, NO_CONTENT, OK, SEE_OTHER, await, defaultAwaitTimeout}
 import uk.gov.hmrc.soletraderidentificationfrontend.assets.TestConstants._
+import uk.gov.hmrc.soletraderidentificationfrontend.models.ConfirmOverseasTaxIdentifier
+import uk.gov.hmrc.soletraderidentificationfrontend.models.enumerations.YesNo
 import uk.gov.hmrc.soletraderidentificationfrontend.stubs.{AuthStub, SoleTraderIdentificationStub}
 import uk.gov.hmrc.soletraderidentificationfrontend.utils.ComponentSpecHelper
 import uk.gov.hmrc.soletraderidentificationfrontend.views.CaptureOverseasTaxIdentifierViewTests
@@ -57,6 +61,65 @@ class CaptureOverseasTaxIdentifierControllerISpec
 
     }
 
+    def getWithStoredAnswer(stubs: => Unit): WSResponse = {
+      await(
+        journeyConfigRepository.insertJourneyConfig(
+          journeyId      = testJourneyId,
+          authInternalId = testInternalId,
+          journeyConfig  = testIndividualJourneyConfig
+        )
+      )
+      stubAuth(OK, successfulAuthResponse())
+      stubs
+      get(s"/identify-your-sole-trader-business/$testJourneyId/overseas-identifier")
+    }
+
+    "the user has previously answered 'No'" should {
+
+      "return OK with the 'No' radio button selected" in {
+        lazy val result = getWithStoredAnswer(
+          stubRetrieveConfirmOverseasTaxIdentifier(testJourneyId)(OK, Json.toJson(ConfirmOverseasTaxIdentifier(YesNo.No)))
+        )
+        result.status mustBe OK
+
+        val doc = Jsoup.parse(result.body)
+        doc.getElementById("tax-identifier-radio").hasAttr("checked") mustBe false
+        doc.getElementById("tax-identifier-radio-2").hasAttr("checked") mustBe true
+      }
+    }
+
+    "the user has previously answered 'Yes'" should {
+
+      "return OK with the 'Yes' radio button selected and the tax identifier populated" in {
+        lazy val result = getWithStoredAnswer(
+          stubRetrieveConfirmOverseasTaxIdentifier(testJourneyId)(
+            OK,
+            Json.toJson(ConfirmOverseasTaxIdentifier(YesNo.Yes, Some(testOverseasTaxIdentifier)))
+          )
+        )
+        result.status mustBe OK
+
+        val doc = Jsoup.parse(result.body)
+        doc.getElementById("tax-identifier-radio").hasAttr("checked") mustBe true
+        doc.getElementById("tax-identifier").attr("value") mustBe testOverseasTaxIdentifier
+      }
+    }
+
+    "the journey only has a legacy overseas tax identifier stored" should {
+
+      "return OK with the 'Yes' radio button selected and the tax identifier populated" in {
+        lazy val result = getWithStoredAnswer {
+          stubRetrieveConfirmOverseasTaxIdentifier(testJourneyId)(NOT_FOUND)
+          stubRetrieveOverseasTaxIdentifier(testJourneyId)(OK, testOverseasTaxIdentifier)
+        }
+        result.status mustBe OK
+
+        val doc = Jsoup.parse(result.body)
+        doc.getElementById("tax-identifier-radio").hasAttr("checked") mustBe true
+        doc.getElementById("tax-identifier").attr("value") mustBe testOverseasTaxIdentifier
+      }
+    }
+
     "an unauthorized user attempts to use the service" should {
 
       "redirect the user to the sign on page" in {
@@ -89,7 +152,8 @@ class CaptureOverseasTaxIdentifierControllerISpec
           )
         )
         stubAuth(OK, successfulAuthResponse())
-        stubStoreOverseasTaxIdentifier(testJourneyId, testOverseasTaxIdentifier)(OK)
+        stubStoreConfirmOverseasTaxIdentifier(testJourneyId, ConfirmOverseasTaxIdentifier(YesNo.Yes, Some(testOverseasTaxIdentifier)))(OK)
+        stubRemoveOverseasTaxIdentifier(testJourneyId)(NO_CONTENT)
 
         lazy val result =
           post(s"/identify-your-sole-trader-business/$testJourneyId/overseas-identifier")("tax-identifier-radio" -> "Yes",
@@ -100,7 +164,8 @@ class CaptureOverseasTaxIdentifierControllerISpec
           httpStatus(SEE_OTHER),
           redirectUri(routes.CaptureOverseasTaxIdentifierCountryController.show(testJourneyId).url)
         )
-        verifyStoreOverseasTaxIdentifier(testJourneyId, testOverseasTaxIdentifier)
+        verifyStoreConfirmOverseasTaxIdentifier(testJourneyId, ConfirmOverseasTaxIdentifier(YesNo.Yes, Some(testOverseasTaxIdentifier)))
+        verifyRemoveOverseasTaxIdentifier(testJourneyId)
       }
 
     }
@@ -117,6 +182,7 @@ class CaptureOverseasTaxIdentifierControllerISpec
           )
         )
         stubAuth(OK, successfulAuthResponse())
+        stubStoreConfirmOverseasTaxIdentifier(testJourneyId, ConfirmOverseasTaxIdentifier(YesNo.No))(OK)
         stubRemoveOverseasTaxIdentifier(testJourneyId)(NO_CONTENT)
         stubRemoveOverseasTaxIdentifiersCountry(testJourneyId)(NO_CONTENT)
 
@@ -128,7 +194,9 @@ class CaptureOverseasTaxIdentifierControllerISpec
           redirectUri(routes.CheckYourAnswersController.show(testJourneyId).url)
         )
 
+        verifyStoreConfirmOverseasTaxIdentifier(testJourneyId, ConfirmOverseasTaxIdentifier(YesNo.No))
         verifyRemoveOverseasTaxIdentifier(testJourneyId)
+        verifyRemoveOverseasTaxIdentifiersCountry(testJourneyId)
       }
 
     }

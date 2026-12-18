@@ -236,6 +236,34 @@ trait SoleTraderIdentificationStub extends WireMockMethods {
       body   = body
     )
 
+  def stubStoreConfirmOverseasTaxIdentifier(journeyId: String, confirm: ConfirmOverseasTaxIdentifier)(status: Int): StubMapping =
+    when(method = PUT, uri = s"/sole-trader-identification/journey/$journeyId/confirmOverseasTaxIdentifier", body = Json.toJson(confirm))
+      .thenReturn(status = status)
+
+  def verifyStoreConfirmOverseasTaxIdentifier(journeyId: String, confirm: ConfirmOverseasTaxIdentifier): Unit =
+    WiremockHelper.verifyPut(
+      uri     = s"/sole-trader-identification/journey/$journeyId/confirmOverseasTaxIdentifier",
+      optBody = Some(Json.toJson(confirm).toString())
+    )
+
+  def stubRetrieveConfirmOverseasTaxIdentifier(journeyId: String)(status: Int, body: JsValue = Json.obj()): StubMapping =
+    when(method = GET, uri = s"/sole-trader-identification/journey/$journeyId/confirmOverseasTaxIdentifier").thenReturn(
+      status = status,
+      body   = body
+    )
+
+  def stubRemoveConfirmOverseasTaxIdentifier(journeyId: String)(status: Int, body: String = ""): StubMapping =
+    when(method = DELETE, uri = s"/sole-trader-identification/journey/$journeyId/confirmOverseasTaxIdentifier").thenReturn(
+      status = status,
+      body   = body
+    )
+
+  def verifyRemoveConfirmOverseasTaxIdentifier(journeyId: String): Unit =
+    WiremockHelper.verifyDelete(uri = s"/sole-trader-identification/journey/$journeyId/confirmOverseasTaxIdentifier")
+
+  def verifyRemoveOverseasTaxIdentifiersCountry(journeyId: String): Unit =
+    WiremockHelper.verifyDelete(uri = s"/sole-trader-identification/journey/$journeyId/country")
+
   def stubRemoveOverseasTaxIdentifiersCountry(journeyId: String)(status: Int, body: String = ""): StubMapping =
     when(method = DELETE, uri = s"/sole-trader-identification/journey/$journeyId/country").thenReturn(
       status = status,
